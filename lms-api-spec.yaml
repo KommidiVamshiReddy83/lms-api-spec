@@ -1,0 +1,205 @@
+openapi: 3.0.0
+info:
+  title: LMS
+  description: APIs for Trainer Registration, Login, and Course Management
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+paths:
+  /api/trainers/register:
+    post:
+      summary: Register a new trainer
+      tags: [Trainers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainerRegisterRequest'
+      responses:
+        '201':
+          description: Trainer registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Trainer registered successfully"
+                  trainerId:
+                    type: string
+                    example: "T123"
+        '400':
+          description: Bad Request - Invalid input
+        '409':
+          description: Conflict - Trainer already exists
+        '500':
+          description: Internal Server Error
+
+  /api/trainers/login:
+    post:
+      summary: Trainer login
+      tags: [Trainers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainerLoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Bad Request - Invalid input
+        '401':
+          description: Unauthorized - Invalid credentials
+        '500':
+          description: Internal Server Error
+
+  /api/trainers/{trainerId}/courses:
+    post:
+      summary: Add a new course for a trainer
+      tags: [Courses]
+      parameters:
+        - in: path
+          name: trainerId
+          required: true
+          schema:
+            type: string
+          description: Unique ID of the trainer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+      responses:
+        '201':
+          description: Course added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Course added successfully"
+                  courseId:
+                    type: string
+                    example: "C101"
+        '400':
+          description: Bad Request - Invalid input
+        '404':
+          description: Trainer not found
+        '409':
+          description: Conflict - Course already exists
+        '500':
+          description: Internal Server Error
+
+    get:
+      summary: Get courses by trainer ID
+      tags: [Courses]
+      parameters:
+        - in: path
+          name: trainerId
+          required: true
+          schema:
+            type: string
+          description: Unique ID of the trainer
+      responses:
+        '200':
+          description: List of courses taught by the trainer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseResponse'
+        '400':
+          description: Bad Request - Invalid trainer ID
+        '404':
+          description: Trainer not found
+        '500':
+          description: Internal Server Error
+
+components:
+  schemas:
+    TrainerRegisterRequest:
+      type: object
+      properties:
+        trainerId:
+          type: string
+          example: "HG123"
+        name:
+          type: string
+          example: "Vamshi"
+        email:
+          type: string
+          format: email
+          example: "vamshi@example.com"
+        expertise:
+          type: string
+          example: "Java, Spring Boot"
+        password:
+          type: string
+          format: password
+          example: "Secret@123"
+      required: [name, email, password]
+
+    TrainerLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+        password:
+          type: string
+          format: password
+          example: "password@123"
+      required: [email, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        expiresIn:
+          type: integer
+          example: 3600
+
+    CourseRequest:
+      type: object
+      properties:
+        courseId:
+          type: string
+          example: "HG123"
+        courseName:
+          type: string
+          example: "Java Basics"
+        duration:
+          type: string
+          example: "6 weeks"
+      required: [courseId, courseName]
+
+    CourseResponse:
+      type: object
+      properties:
+        courseId:
+          type: string
+          example: "C101"
+        courseName:
+          type: string
+          example: "Java Basics"
+        duration:
+          type: string
+          example: "6 weeks"
